@@ -1,0 +1,3 @@
+*.blend1
+storybook/pages/*.png
+.DS_Store

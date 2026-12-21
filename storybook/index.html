@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fern and the Fallen Star</title>
+<style>
+  :root { --ink:#2b2140; --paper:#fbf6ec; --accent:#c2457a; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:radial-gradient(circle at 50% 20%, #2a2457, #0d0b22 70%); font-family:Georgia, "Iowan Old Style", serif; color:var(--ink); }
+  .book { width:min(92vw, 1000px); background:var(--paper); border-radius:14px; padding:18px 18px 24px;
+          box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.06); }
+  .art { position:relative; aspect-ratio:16/10; border-radius:8px; overflow:hidden; background:#111; }
+  .art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .6s ease; }
+  .art img.on { opacity:1; }
+  .title { position:absolute; left:0; right:0; top:6%; text-align:center; color:#fff7e0; pointer-events:none;
+           text-shadow:0 2px 18px rgba(0,0,0,.7); transition:opacity .6s; }
+  .title h1 { margin:0; font-size:clamp(28px,5.5vw,58px); letter-spacing:.5px; }
+  .title p { margin:.3em 0 0; font-style:italic; font-size:clamp(14px,2vw,20px); opacity:.9; }
+  .text { min-height:5.2em; margin:18px 10px 6px; font-size:clamp(17px,2.2vw,23px); line-height:1.5; text-align:center; }
+  .text .end { display:block; margin-top:.4em; color:var(--accent); font-style:italic; }
+  nav { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 6px; }
+  button { font:inherit; font-size:16px; border:0; border-radius:999px; padding:9px 18px; cursor:pointer;
+           background:var(--ink); color:var(--paper); }
+  button:disabled { opacity:.25; cursor:default; }
+  .dots { display:flex; gap:8px; }
+  .dots span { width:9px; height:9px; border-radius:50%; background:#d9cfe0; cursor:pointer; }
+  .dots span.on { background:var(--accent); }
+  .hint { color:#b9b3d6; font:13px system-ui, sans-serif; margin-top:14px; opacity:.7; }
+</style>
+</head>
+<body>
+<div class="book">
+  <div class="art" id="art">
+    <div class="title" id="title"><h1>Fern and the Fallen Star</h1><p>A little fairy story</p></div>
+  </div>
+  <div class="text" id="text"></div>
+  <nav>
+    <button id="prev" aria-label="Previous page">&larr; Back</button>
+    <div class="dots" id="dots"></div>
+    <button id="next" aria-label="Next page">Next &rarr;</button>
+  </nav>
+</div>
+<div class="hint">Use the arrow keys or tap the picture to turn the page</div>
+<script>
+const pages = [
+  { img: "pages/cover.jpg", text: "" },
+  { img: "pages/page1.jpg", text: "In a meadow full of mushrooms lived a tiny fairy named Fern. Every night she painted sparkles across the sky with her wand." },
+  { img: "pages/page2.jpg", text: "One night, something bright went <i>whoosh!</i> A little star tumbled out of the sky and landed right beside Fern's toadstool home." },
+  { img: "pages/page3.jpg", text: "\u201cHello, little star,\u201d whispered Fern. \u201cAre you lost?\u201d The star blinked sadly. It missed its friends up high." },
+  { img: "pages/page4.jpg", text: "So Fern hugged the star close and flew, over the silver pond and past the tallest pine, higher and higher." },
+  { img: "pages/page5.jpg", text: "With one big swish of her wand, Fern sent the star sparkling home. Now it twinkles over the meadow every night, just for her.<span class='end'>The End</span>" },
+];
+const art = document.getElementById("art"), text = document.getElementById("text"),
+      dots = document.getElementById("dots"), title = document.getElementById("title"),
+      prev = document.getElementById("prev"), next = document.getElementById("next");
+const imgs = pages.map((p, i) => {
+  const im = new Image(); im.src = p.img; im.alt = "Page " + i; art.insertBefore(im, title);
+  const d = document.createElement("span"); d.onclick = () => go(i); dots.appendChild(d);
+  return im;
+});
+let cur = 0;
+function go(i) {
+  cur = Math.max(0, Math.min(pages.length - 1, i));
+  imgs.forEach((im, k) => im.classList.toggle("on", k === cur));
+  [...dots.children].forEach((d, k) => d.classList.toggle("on", k === cur));
+  title.style.opacity = cur === 0 ? 1 : 0;
+  text.innerHTML = cur === 0 ? "<i>Tap Next to begin.</i>" : pages[cur].text;
+  prev.disabled = cur === 0; next.disabled = cur === pages.length - 1;
+}
+prev.onclick = () => go(cur - 1); next.onclick = () => go(cur + 1);
+art.onclick = () => go(cur + 1);
+addEventListener("keydown", e => { if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+go(0);
+</script>
+</body>
+</html>
